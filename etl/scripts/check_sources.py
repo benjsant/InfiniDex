@@ -75,6 +75,17 @@ def parse_game_version(settings_rb: str) -> str | None:
     return m.group(1) if m else None
 
 
+def sprites_drift_hint(live: int | None, known: int) -> str:
+    """What a CUSTOM_SPRITES count drift means, and what to do about it."""
+    if live is None or live == known:
+        return ""
+    if live > known:
+        return f" → +{live - known} sprites (nouveau spritepack) : relancer l'ETL (étape 10)"
+    return (f" → {known - live} sprites retirés en amont : relancer l'ETL "
+            "(étape 10 supprime les fichiers et met la référence à jour, "
+            "étape 12 la base)")
+
+
 def check(label: str, condition: bool, detail: str) -> None:
     if condition:
         LOGGER.info("OK   %s — %s", label, detail)
@@ -183,8 +194,7 @@ def main() -> None:
     else:
         check("sprites-baseline", live_sprites == known_sprites,
               f"CUSTOM_SPRITES live={live_sprites} / extrait={known_sprites}"
-              + ("" if live_sprites == known_sprites
-                 else " → nouveau spritepack : relancer l'ETL (étape 10)"))
+              + sprites_drift_hint(live_sprites, known_sprites))
 
     if FAILURES:
         LOGGER.error("%d source(s) en dérive:", len(FAILURES))

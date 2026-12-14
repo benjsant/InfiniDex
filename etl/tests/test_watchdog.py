@@ -58,3 +58,11 @@ README.md
 
 def test_count_sprite_entries_empty_listing():
     assert count_sprite_entries("") == 0
+
+
+def test_sprites_drift_hint_says_which_way():
+    from etl.scripts.check_sources import sprites_drift_hint
+    assert sprites_drift_hint(100, 100) == ""
+    assert sprites_drift_hint(None, 100) == ""
+    assert "+5 sprites (nouveau spritepack)" in sprites_drift_hint(105, 100)
+    assert "72 sprites retirés" in sprites_drift_hint(242218, 242290)

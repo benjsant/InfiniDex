@@ -12,7 +12,7 @@ PostgreSQL 16. Schéma défini dans [docker/init_postgres.sql](https://github.co
 | `ability`      | Talents (EN + FR + description)              | 183    |
 | `move`         | Capacités (nom, type, puissance, PP, …)      | 658    |
 | `generation`   | Générations (1–9)                            | 9      |
-| `creator`      | Créateurs de sprites (attribution)           | 7 632  |
+| `creator`      | Créateurs de sprites (attribution)           | 7 728  |
 
 ### Pokémon & évolutions
 
@@ -30,7 +30,7 @@ PostgreSQL 16. Schéma défini dans [docker/init_postgres.sql](https://github.co
 
 | Table              | Contenu                                                       |
 | ------------------ | ------------------------------------------------------------- |
-| `fusion_sprite`    | 182 785 sprites custom (head_id, body_id, variant, path, crédit) |
+| `fusion_sprite`    | 185 262 sprites custom (head_id, body_id, variant, path, crédit) |
 | `triple_fusion`    | 23 fusions triples reconnues                                  |
 | `move_expert_move` | 65 règles Move Expert (Knot Island + Boon Island)             |
 | `move_tutor`       | 41 Move Tutors classiques (NPC, prix, localisation)           |

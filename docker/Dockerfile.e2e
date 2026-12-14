@@ -1,12 +1,14 @@
-# Dependabot (docker) bumpe cette image ; bumper e2e/package.json
-# (@playwright/test) à la MÊME version dans la même PR - les navigateurs
-# embarqués doivent correspondre au paquet npm.
+# L'image fournit les dépendances système et un Chromium ; e2e/package.json
+# fixe la version de @playwright/test. Dependabot bumpe les deux séparément :
+# si le Chromium embarqué ne correspond pas au paquet npm, il est téléchargé
+# ici (sinon l'étape ne fait rien).
 FROM mcr.microsoft.com/playwright:v1.64.0-jammy
 
 WORKDIR /app
 
 COPY e2e/package.json e2e/package-lock.json* ./
-RUN npm install --frozen-lockfile 2>/dev/null || npm install
+RUN npm ci
+RUN npx playwright install chromium
 
 COPY e2e/ ./
 
