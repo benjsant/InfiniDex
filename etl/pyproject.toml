@@ -8,7 +8,7 @@ dependencies = [
     "sqlalchemy>=2.1.10",
     "scrapy>=2.20.0",
     "lxml>=6.2.1",
-    "pillow>=12.3.0",
+    "pillow>=13.0.0",
     "prefect>=3.9.8",
 ]
 
