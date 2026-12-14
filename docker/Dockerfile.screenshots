@@ -2,7 +2,8 @@ FROM mcr.microsoft.com/playwright:v1.64.0-noble
 
 WORKDIR /app
 
-# playwright (browser already bundled in image) + sharp for PNG→WebP re-encoding
-RUN npm init -y && npm install playwright sharp
+# playwright + sharp (PNG→WebP). `playwright install` aligne le navigateur sur
+# la version npm installée (no-op si l'image embarque déjà la bonne).
+RUN npm init -y && npm install playwright sharp && npx playwright install chromium
 
 COPY scripts/screenshots.mjs ./scripts/screenshots.mjs

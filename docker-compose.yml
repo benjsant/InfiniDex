@@ -221,9 +221,10 @@ services:
   #     prefect deployment run 'infinidex-etl-pipeline/etl-pipeline-manual'
 
   prefect-server:
-    # Épinglé sur la version du lock ETL (etl/uv.lock) : le worker est construit
-    # depuis ce lock, un serveur en `3-latest` dériverait du client à chaque
-    # pull. Dependabot bumpe les deux ensemble (écosystèmes uv + docker-compose).
+    # Épinglé sur la version mineure du lock ETL (etl/uv.lock) : le worker est
+    # construit depuis ce lock, un serveur en `3-latest` dériverait du client à
+    # chaque pull. Dependabot ne bumpe que le lock ; etl/tests/test_versions.py
+    # bloque la PR uv seulement si la mineure change (alors bumper ce tag).
     image: prefecthq/prefect:3.9.0-python3.12
     container_name: infinidex_prefect_server
     profiles: ["prefect"]

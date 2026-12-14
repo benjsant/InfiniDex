@@ -75,6 +75,10 @@ ETAGS_SAVE_EVERY = 25   # sheets — an interrupted first run keeps its progress
 # before the site renders their sheet), up to this many: beyond, it's an outage.
 MAX_UNPUBLISHED_SHEETS = 25
 MAX_UNPUBLISHED_RATIO  = 0.05
+# Sprites removed upstream are deleted from disk, up to this many: beyond,
+# the listing itself is suspect (truncated download).
+MAX_STALE_FILES = 500
+MAX_STALE_RATIO = 0.01
 
 SPRITE_RE = re.compile(r"^(\d+)\.(\d+)([a-z]*)\.png$")
 
@@ -259,12 +263,41 @@ def count_sprite_entries(raw_list: str) -> int:
     return sum(1 for line in raw_list.splitlines() if line.strip().endswith(".png"))
 
 
+def stale_sprite_files(raw_list: str, sprites_dir: Path) -> list[Path]:
+    """Sprites on disk that CUSTOM_SPRITES no longer lists (removed upstream)."""
+    listed = {line.strip() for line in raw_list.splitlines()}
+    return sorted(
+        p for p in sprites_dir.glob("*.png")
+        if SPRITE_RE.match(p.name) and p.name not in listed
+    )
+
+
+def remove_stale_sprites(raw_list: str, sprites_dir: Path) -> int:
+    """Delete sprites removed upstream. Refuses a suspiciously large purge
+    (truncated or broken listing): beyond MAX_STALE_RATIO of the files on disk,
+    nothing is deleted and the baseline is not written."""
+    stale = stale_sprite_files(raw_list, sprites_dir)
+    on_disk = sum(1 for _ in sprites_dir.glob("*.png"))
+    if stale and len(stale) > max(MAX_STALE_FILES, on_disk * MAX_STALE_RATIO):
+        raise RuntimeError(
+            f"{len(stale)}/{on_disk} sprites absents de CUSTOM_SPRITES - liste "
+            "tronquée ? rien n'est supprimé"
+        )
+    for path in stale:
+        path.unlink()
+    if stale:
+        LOGGER.info("Removed %d sprite(s) no longer listed upstream: %s",
+                    len(stale), " ".join(p.name for p in stale[:20]))
+    return len(stale)
+
+
 def extract_sprites(force: bool, include_alts: bool) -> None:
     SPRITES_DIR.mkdir(parents=True, exist_ok=True)
 
     if_ids   = load_if_ids()
     raw_list = fetch_text(CUSTOM_SPRITES_URL)
     groups   = parse_and_filter(raw_list, if_ids, include_alts)
+    remove_stale_sprites(raw_list, SPRITES_DIR)
 
     n_sheets  = len(groups)
     n_sprites = sum(len(v) for v in groups.values())

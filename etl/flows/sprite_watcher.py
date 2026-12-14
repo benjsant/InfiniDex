@@ -264,6 +264,9 @@ def sprite_watcher_flow() -> None:
 
         if custom_diff["removed"]:
             cleanup_removed_sprites(custom_diff["removed"])
+            # Re-extract on removals too: extract_sprites.py rewrites
+            # sprites_baseline.txt, otherwise the weekly CI watch stays red.
+            need_extraction = True
 
         if custom_diff["added"]:
             logger.info(

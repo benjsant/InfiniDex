@@ -7,6 +7,7 @@ named the new artist. Pure tests: synthetic sheets, requests mocked.
 
 from __future__ import annotations
 
+import pytest
 from PIL import Image
 
 from etl.scripts import extract_sprites as es
@@ -108,3 +109,28 @@ def test_etags_roundtrip_and_corrupt_file(tmp_path):
     assert es.load_etags(path) == {"25": '"a"', "25a": '"b"'}
     path.write_text("{corrompu")
     assert es.load_etags(path) == {}                         # re-verify everything
+
+
+LISTING = "1.4.png\n1.4a.png\n25.6.png\n"
+
+
+def _touch(d, *names):
+    for n in names:
+        (d / n).write_bytes(b"x")
+
+
+def test_stale_sprites_are_the_unlisted_ones(tmp_path):
+    # 3.3 a été retiré en amont ; notes.txt n'est pas un sprite.
+    _touch(tmp_path, "1.4.png", "25.6.png", "3.3.png", "notes.txt")
+    assert [p.name for p in es.stale_sprite_files(LISTING, tmp_path)] == ["3.3.png"]
+    assert es.remove_stale_sprites(LISTING, tmp_path) == 1
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["1.4.png", "25.6.png", "notes.txt"]
+
+
+def test_truncated_listing_deletes_nothing(tmp_path, monkeypatch):
+    monkeypatch.setattr(es, "MAX_STALE_FILES", 2)
+    names = [f"1.{b}.png" for b in range(10)]
+    _touch(tmp_path, *names)
+    with pytest.raises(RuntimeError, match="tronquée"):
+        es.remove_stale_sprites("1.0.png\n", tmp_path)
+    assert len(list(tmp_path.glob("*.png"))) == 10
