@@ -2,7 +2,7 @@
 # fixe la version de @playwright/test. Dependabot bumpe les deux séparément :
 # si le Chromium embarqué ne correspond pas au paquet npm, il est téléchargé
 # ici (sinon l'étape ne fait rien).
-FROM mcr.microsoft.com/playwright:v1.64.0-jammy
+FROM mcr.microsoft.com/playwright:v1.66.0-jammy
 
 WORKDIR /app
 
