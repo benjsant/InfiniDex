@@ -1964,7 +1964,7 @@ silencieusement :
 <p>Les checks 8 et 9 comparent le live à des <strong>fichiers committés</strong>, ce qui les rend sans état et donc exécutables en CI :</p>
 <ul>
 <li><code>data/game_version.txt</code> - version du jeu (<code>LATEST_GAME_RELEASE</code> du dépôt <code>pif-downloadables</code>). Une nouvelle version garde la veille rouge tant qu'on n'a pas passé la release en revue et bumpé le fichier.</li>
-<li><code>data/sprites_baseline.txt</code> - nombre d'entrées de <code>CUSTOM_SPRITES</code> lors de la dernière extraction réussie, écrit automatiquement par <code>extract_sprites.py</code> (jamais si des téléchargements ont échoué : un état partiel ne doit pas prétendre être à jour). Un écart signifie « nouveau spritepack, relancer l'ETL ».</li>
+<li><code>data/sprites_baseline.txt</code> - nombre d'entrées de <code>CUSTOM_SPRITES</code> lors de la dernière extraction réussie, écrit automatiquement par <code>extract_sprites.py</code> (jamais si des téléchargements ont échoué : un état partiel ne doit pas prétendre être à jour). Un écart à la hausse signifie « nouveau spritepack », à la baisse « sprites retirés en amont » : dans les deux cas, relancer l'étape 10 (elle supprime aussi du disque les sprites qui ne sont plus listés, sauf si la liste paraît tronquée) puis l'étape 12, qui reconstruit <code>fusion_sprite</code> depuis le CSV de crédits.</li>
 </ul>
 <div class="admonition note">
 <p class="admonition-title">Planches pas encore publiées</p>
