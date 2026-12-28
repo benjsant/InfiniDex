@@ -9,13 +9,13 @@ dependencies = [
     "scrapy>=2.20.0",
     "lxml>=6.2.1",
     "pillow>=13.0.0",
-    "prefect>=3.9.8",
+    "prefect>=3.9.9",
 ]
 
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
-    "ruff==0.17.7",
+    "ruff==0.17.8",
 ]
 
 [build-system]
